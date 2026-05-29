@@ -672,50 +672,55 @@
       <section>
         <div class="slide-content">
           <div class="badge">Synthèse opérationnelle</div>
-          <h1>6 typologies <span class="accent">d'agents IA</span></h1>
-          <h2>Autonomie, gouvernance, maturité enterprise.</h2>
-          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px;">
-            <div style="padding:8px 10px; background:var(--surf); border-radius:8px; border:1px solid var(--bdr);">
+          <h1 style="font-size:1.25em;">6 typologies <span class="accent">d'agents IA</span></h1>
+          <div class="info-grid" style="margin-top:8px; grid-template-columns:1fr 1fr 1fr;">
+            <div class="info-card" style="padding:7px 10px;">
               <div class="label">Type 1</div>
-              <div style="font-size:0.58em; color:#fff; font-weight:600; margin-bottom:3px;">Assistant conversationnel</div>
-              <span class="vl" style="font-size:0.50em; color:var(--txt2);">Prompt → réponse. Contexte éphémère.</span>
-              <div class="status-row" style="margin-top:4px;"><span class="pill pill-green" style="font-size:0.44em;">Maturité : 10/10</span></div>
-              <div style="font-size:0.46em; color:#454545; margin-top:3px; font-style:italic;">ROI : productivité individuelle.</div>
+              <div class="value"><strong>Assistant conversationnel</strong>
+                <span class="vl">Prompt → réponse. Contexte éphémère.</span>
+              </div>
+              <div class="status-row" style="margin-top:4px;"><span class="pill pill-green">Maturité : 10/10</span></div>
+              <p class="card-note">ROI : productivité individuelle.</p>
             </div>
-            <div style="padding:8px 10px; background:var(--surf); border-radius:8px; border:1px solid var(--bdr);">
+            <div class="info-card" style="padding:7px 10px;">
               <div class="label">Type 2</div>
-              <div style="font-size:0.58em; color:#fff; font-weight:600; margin-bottom:3px;">Agent Computer Use</div>
-              <span class="vl" style="font-size:0.50em; color:var(--txt2);">Pilote l'écran. RPA probabiliste.</span>
-              <div class="status-row" style="margin-top:4px;"><span class="pill pill-red" style="font-size:0.44em;">Maturité : 2/10</span></div>
-              <div style="font-size:0.46em; color:#454545; margin-top:3px; font-style:italic;">PoC efficace, inapte aux flux critiques.</div>
+              <div class="value"><strong>Agent Computer Use</strong>
+                <span class="vl">Pilote l'écran. RPA probabiliste.</span>
+              </div>
+              <div class="status-row" style="margin-top:4px;"><span class="pill pill-red">Maturité : 2/10</span></div>
+              <p class="card-note">PoC efficace, inapte aux flux critiques.</p>
             </div>
-            <div style="padding:8px 10px; background:var(--surf); border-radius:8px; border:1px solid var(--bdr);">
+            <div class="info-card" style="padding:7px 10px;">
               <div class="label">Type 3</div>
-              <div style="font-size:0.58em; color:#fff; font-weight:600; margin-bottom:3px;">Agent Workspace</div>
-              <span class="vl" style="font-size:0.50em; color:var(--txt2);">Co-auteur sur projet persistant.</span>
-              <div class="status-row" style="margin-top:4px;"><span class="pill pill-cyan" style="font-size:0.44em;">Maturité : 8/10</span></div>
-              <div style="font-size:0.46em; color:#454545; margin-top:3px; font-style:italic;">Idéal R&D / dev. Moins adapté au transverse.</div>
+              <div class="value"><strong>Agent Workspace</strong>
+                <span class="vl">Co-auteur sur projet persistant.</span>
+              </div>
+              <div class="status-row" style="margin-top:4px;"><span class="pill pill-cyan">Maturité : 8/10</span></div>
+              <p class="card-note">Idéal R&D / dev. Moins adapté au transverse.</p>
             </div>
-            <div style="padding:8px 10px; background:var(--surf); border-radius:8px; border:1px solid var(--bdr);">
+            <div class="info-card" style="padding:7px 10px;">
               <div class="label">Type 4</div>
-              <div style="font-size:0.58em; color:#fff; font-weight:600; margin-bottom:3px;">Agent Métier Semi-Autonome</div>
-              <span class="vl" style="font-size:0.50em; color:var(--txt2);">Tâche précise, outils limités.</span>
-              <div class="status-row" style="margin-top:4px;"><span class="pill pill-orange" style="font-size:0.44em;">Maturité : 6/10</span></div>
-              <div style="font-size:0.46em; color:#454545; margin-top:3px; font-style:italic;">Crée des silos si non orchestré.</div>
+              <div class="value"><strong>Agent Métier Semi-Autonome</strong>
+                <span class="vl">Tâche précise, outils limités.</span>
+              </div>
+              <div class="status-row" style="margin-top:4px;"><span class="pill pill-orange">Maturité : 6/10</span></div>
+              <p class="card-note">Crée des silos si non orchestré.</p>
             </div>
-            <div style="padding:8px 10px; background:var(--surf); border-radius:8px; border:1px solid rgba(0,210,255,0.20);">
+            <div class="info-card" style="padding:7px 10px; border-color:rgba(0,210,255,0.25);">
               <div class="label" style="color:var(--accent);">Type 5 – Point de bascule</div>
-              <div style="font-size:0.58em; color:#fff; font-weight:600; margin-bottom:3px;">Agent Autonome Orchestré</div>
-              <span class="vl" style="font-size:0.50em; color:var(--txt2);">Agent encapsulé dans workflow (HITL).</span>
-              <div class="status-row" style="margin-top:4px;"><span class="pill pill-cyan" style="font-size:0.44em;">Maturité : 8/10</span></div>
-              <div style="font-size:0.46em; color:#454545; margin-top:3px; font-style:italic;">Objectif actuel des architectes IT.</div>
+              <div class="value"><strong>Agent Autonome Orchestré</strong>
+                <span class="vl">Agent encapsulé + HITL.</span>
+              </div>
+              <div class="status-row" style="margin-top:4px;"><span class="pill pill-cyan">Maturité : 8/10</span></div>
+              <p class="card-note">Objectif actuel des architectes IT.</p>
             </div>
-            <div style="padding:8px 10px; background:var(--surf); border-radius:8px; border:1px solid var(--bdr);">
+            <div class="info-card" style="padding:7px 10px;">
               <div class="label">Type 6 – Cible 2026</div>
-              <div style="font-size:0.58em; color:#fff; font-weight:600; margin-bottom:3px;">Architecture en Essaim</div>
-              <span class="vl" style="font-size:0.50em; color:var(--txt2);">Multi-agents spécialisés sous RBAC.</span>
-              <div class="status-row" style="margin-top:4px;"><span class="pill pill-orange" style="font-size:0.44em;">Maturité : 4/10</span></div>
-              <div style="font-size:0.46em; color:#454545; margin-top:3px; font-style:italic;">En construction. Standard 2026.</div>
+              <div class="value"><strong>Architecture en Essaim</strong>
+                <span class="vl">Multi-agents spécialisés sous RBAC.</span>
+              </div>
+              <div class="status-row" style="margin-top:4px;"><span class="pill pill-orange">Maturité : 4/10</span></div>
+              <p class="card-note">En construction (Azure AI, Fabric).</p>
             </div>
           </div>
         </div>
