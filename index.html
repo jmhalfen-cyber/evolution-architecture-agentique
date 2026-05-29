@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8">
+  <title>Architecture agentique – Gouverner l'IA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reset.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/theme/black.min.css">
+
+  <style>
+    :root {
+      --accent:    #00d2ff;
+      --accent-d:  rgba(0,210,255,0.10);
+      --accent-b:  rgba(0,210,255,0.28);
+      --ms:        #4db8ff;
+      --ms-bg:     rgba(0,120,212,0.12);
+      --ms-b:      rgba(0,120,212,0.33);
+      --txt:       #ffffff;
+      --txt2:      #d4d4d4;
+      --surf:      rgba(255,255,255,0.03);
+      --bdr:       rgba(255,255,255,0.06);
+      --red:       #ff4444;
+      --orange:    #ff9500;
+      --green:     #00c875;
+      --dot-c:     rgba(0,210,255,0.35);
+    }
+
+    .reveal { font-family:'Inter','Helvetica Neue',sans-serif; }
+
+    .reveal h1,.reveal h2,.reveal h3 { text-transform:none; letter-spacing:-0.02em; font-weight:600; margin:0; }
+    .reveal h1 { font-size:1.75em; color:#fff; line-height:1.2; }
+    .reveal h2 { color:#d4d4d4; font-size:0.88em; font-weight:400; margin-top:5px; }
+    .reveal h3 { color:#fff; font-size:0.80em; margin-bottom:7px; }
+    .reveal p  { margin:0; }
+    .reveal ul { list-style:none; padding:0; margin:0; }
+
+    .accent { color:var(--accent); }
+    .warn   { color:var(--orange); }
+
+    /* Badge */
+    .badge {
+      display:inline-block; padding:4px 13px; border-radius:50px;
+      background:#1a1a1a; border:1px solid #2e2e2e;
+      font-size:0.37em; margin-bottom:12px;
+      text-transform:uppercase; letter-spacing:2.5px; color:#888; font-weight:500;
+    }
+
+    /* Watermark */
+    .t-watermark {
+      position:absolute; top:50%; right:-8px; transform:translateY(-50%);
+      font-size:16em; font-weight:800; color:rgba(0,210,255,0.03);
+      letter-spacing:-0.05em; line-height:1;
+      pointer-events:none; z-index:0; user-select:none;
+    }
+
+    /* Progress dots */
+    .t-progress {
+      position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+      display:flex; gap:6px; align-items:center;
+    }
+    .t-dot { width:5px; height:5px; border-radius:50%; background:#2a2a2a; border:1px solid #333; flex-shrink:0; }
+    .t-dot.active { width:16px; border-radius:3px; background:var(--accent); border-color:var(--accent); }
+    .t-dot.done   { background:#004d5e; border-color:#006a7a; }
+
+    .slide-content { position:relative; z-index:1; }
+
+    /* Info grid */
+    .info-grid {
+      display:grid; grid-template-columns:1fr 1fr 1fr;
+      gap:10px; margin-top:8px; text-align:left;
+    }
+    .info-card {
+      padding:10px 12px; background:var(--surf);
+      border-radius:8px; border:1px solid var(--bdr);
+    }
+    .info-card .label {
+      font-size:0.37em; text-transform:uppercase; letter-spacing:2px;
+      color:#444; margin-bottom:7px; font-weight:600;
+    }
+    .info-card .value { font-size:0.60em; color:var(--txt2); line-height:1; }
+    .info-card .value strong { color:#fff; }
+
+    /* Bullet lines inside cards */
+    .vl { display:block; padding:2px 0; }
+    .vl::before { content:'·'; margin-right:5px; color:var(--dot-c); }
+
+    /* Status pills */
+    .status-row { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+    .pill { font-size:0.52em; padding:2px 8px; border-radius:50px; border:1px solid; font-weight:500; }
+    .pill-cyan   { border-color:var(--accent); color:var(--accent); }
+    .pill-red    { border-color:var(--red);    color:var(--red); }
+    .pill-orange { border-color:var(--orange); color:var(--orange); }
+    .pill-green  { border-color:var(--green);  color:var(--green); }
+
+    /* Fil rouge tag */
+    .fr-tag {
+      display:inline-block; font-size:0.65em; padding:1px 8px; border-radius:3px;
+      background:var(--accent-d); border:1px solid var(--accent-b);
+      color:var(--accent); margin-bottom:4px;
+    }
+
+    /* Card note */
+    .card-note { font-size:0.55em; color:#454545; margin-top:5px; font-style:italic; }
+
+    /* Products band */
+    .products-band {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:8px; margin-top:8px; padding-top:8px;
+      border-top:1px solid rgba(255,255,255,0.05);
+    }
+    .product-label { font-size:0.34em; text-transform:uppercase; letter-spacing:2px; color:#444; margin-bottom:3px; font-weight:600; }
+    .ppill {
+      display:inline-block; font-size:0.46em; padding:2px 7px; border-radius:3px; margin:2px 2px 2px 0;
+    }
+    .ppill-ms  { background:var(--ms-bg); border:1px solid var(--ms-b);  color:var(--ms); }
+    .ppill-alt { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); color:#666; }
+
+    /* Divider */
+    .divider { width:30px; height:3px; background:var(--accent); margin:10px auto; border-radius:2px; }
+
+    /* Conclusion 2 col */
+    .two-col { display:flex; gap:16px; margin-top:18px; text-align:left; }
+    .col { flex:1; padding:16px; background:var(--surf); border-radius:8px; border:1px solid var(--bdr); }
+    .col ul li { font-size:0.68em; border-left:3px solid var(--accent); padding-left:11px; margin-bottom:9px; color:var(--txt2); }
+    .col.danger ul li { border-left-color:var(--red); }
+
+    /* T6 list */
+    .t6-list li { border-left:3px solid var(--accent); padding-left:13px; margin-bottom:10px; font-size:0.72em; color:var(--txt2); text-align:left; }
+    .t6-list li strong { color:#fff; }
+
+    /* Quote */
+    .quote-accent { margin-top:12px; font-size:0.70em; font-style:italic; color:var(--accent); opacity:0.85; }
+
+    /* Overrides */
+    .reveal section { overflow:hidden; }
+    .reveal .slides section { padding:18px 36px 20px; box-sizing:border-box; }
+  </style>
+</head>
+
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ══ SLIDE 1 – TITRE ══ -->
+      <section>
+        <div class="badge">Architecture agentique</div>
+        <h1>Au-delà de l'intelligence : <span class="accent">gouverner l'IA</span></h1>
+        <h2>De l'assistant éphémère à la force de travail industrialisée.</h2>
+        <aside class="notes">
+          Bonjour à tous. La maturité IA d'une entreprise ne se mesure plus au QI de ses modèles, mais à sa capacité à les gouverner, les observer et les industrialiser. Nous allons voir comment passer de l'expérimentation au déploiement à l'échelle, en suivant un cas d'usage concret à travers 8 stades d'évolution : T0 à T7.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 2 – FIL ROUGE ══ -->
+      <section>
+        <div class="badge">Le cas d'usage – fil rouge</div>
+        <h1>Le rapport <span class="accent">pré-rendez-vous</span></h1>
+        <h2>Objectif : <strong style="color:#fff;">zéro clic.</strong> Livrable complet avant chaque RDV commercial.</h2>
+        <div class="info-grid" style="margin-top:12px;">
+          <div class="info-card">
+            <div class="label">Données marché</div>
+            <div class="value">
+              <span class="vl">Activité du prospect</span>
+              <span class="vl">Actualité financière</span>
+              <span class="vl"><strong>Temps réel</strong></span>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="label">Données internes</div>
+            <div class="value">
+              <span class="vl">Historique CRM</span>
+              <span class="vl">Emails & interactions</span>
+              <span class="vl"><strong>100 % propriétaire</strong></span>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="label">Livrable attendu</div>
+            <div class="value">
+              <span class="vl">Objections anticipées</span>
+              <span class="vl">Stratégie proposée</span>
+              <span class="vl"><strong>Auto-généré</strong></span>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:14px; font-size:0.58em; color:#444;">Ce cas d'usage sera notre fil rouge de T0 à T7.</p>
+        <aside class="notes">
+          Pour rendre tout cela concret, prenons un fil rouge : la préparation automatique d'un rapport de RDV commercial. Ce rapport idéal contient l'activité du prospect, notre historique CRM, les objections probables et une stratégie. Comment l'IA gère-t-elle cette tâche à chaque stade ?
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 3 – T0 ══ -->
+      <section>
+        <div class="t-watermark">T0</div>
+        <div class="slide-content">
+          <div class="badge">Stade T0</div>
+          <h1>LLM <span class="accent">brut</span></h1>
+          <h2>Le brainstorming linguistique</h2>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="label">Technologie type</div>
+              <div class="value">
+                <span class="vl"><strong>ChatGPT 3.5</strong></span>
+                <span class="vl">Prompt → réponse</span>
+                <span class="vl">Statique, isolé</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Fil rouge – résultat</div>
+              <div class="value">
+                <div class="fr-tag">Rapport</div>
+                <span class="vl">Plan générique</span>
+                <span class="vl">Données <strong>non vérifiées</strong></span>
+                <span class="vl">Hallucinations probables</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Diagnostic</div>
+              <div class="value">
+                <div class="status-row">
+                  <span class="pill pill-red">Mémoire : nulle</span>
+                  <span class="pill pill-red">Gouvernance : zéro</span>
+                  <span class="pill pill-orange">Risque : hallucination</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="products-band">
+            <div>
+              <div class="product-label">Microsoft</div>
+              <span class="ppill ppill-ms">Copilot gratuit</span>
+              <span class="ppill ppill-ms">Bing chat</span>
+            </div>
+            <div>
+              <div class="product-label">Alternatives</div>
+              <span class="ppill ppill-alt">ChatGPT free</span>
+              <span class="ppill ppill-alt">Claude.ai</span>
+              <span class="ppill ppill-alt">Gemini basic</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-progress">
+          <div class="t-dot active"></div>
+          <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+          <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+        </div>
+        <aside class="notes">
+          En T0, l'IA génère un plan standard avec un risque d'hallucination fort. Elle ne sait rien de votre entreprise, rien du prospect. Le rapport est générique et potentiellement faux sur des faits clés.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 4 – T1 ══ -->
+      <section>
+        <div class="t-watermark">T1</div>
+        <div class="slide-content">
+          <div class="badge">Stade T1</div>
+          <h1>LLM + <span class="accent">outils</span></h1>
+          <h2>La connexion au temps réel</h2>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="label">Technologie type</div>
+              <div class="value">
+                <span class="vl"><strong>Microsoft Copilot + Bing</strong></span>
+                <span class="vl">APIs publiques</span>
+                <span class="vl">Données en temps réel</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Fil rouge – résultat</div>
+              <div class="value">
+                <div class="fr-tag">Rapport</div>
+                <span class="vl">Actualité financière réelle</span>
+                <span class="vl">Contexte marché précis</span>
+                <span class="vl">Mais <strong>aveugle au CRM</strong></span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Diagnostic</div>
+              <div class="value">
+                <div class="status-row">
+                  <span class="pill pill-orange">Mémoire : éphémère</span>
+                  <span class="pill pill-orange">Gouvernance : basique</span>
+                  <span class="pill pill-red">Confiance : faible</span>
+                </div>
+                <p class="card-note">Pertinent sur le public. Nul sur le propriétaire.</p>
+              </div>
+            </div>
+          </div>
+          <div class="products-band">
+            <div>
+              <div class="product-label">Microsoft</div>
+              <span class="ppill ppill-ms">Microsoft Copilot</span>
+              <span class="ppill ppill-ms">Copilot in edge</span>
+            </div>
+            <div>
+              <div class="product-label">Alternatives</div>
+              <span class="ppill ppill-alt">Perplexity</span>
+              <span class="ppill ppill-alt">ChatGPT browse</span>
+              <span class="ppill ppill-alt">Claude (recherche web)</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-progress">
+          <div class="t-dot done"></div>
+          <div class="t-dot active"></div>
+          <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+          <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+        </div>
+        <aside class="notes">
+          En T1, on branche l'IA sur le web. Elle lit l'actualité financière du prospect. Mais elle reste totalement aveugle à ce qui se passe dans notre entreprise : notre CRM, nos emails, notre historique commercial. La confiance reste faible.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 5 – T2 ══ -->
+      <section>
+        <div class="t-watermark">T2</div>
+        <div class="slide-content">
+          <div class="badge">Stade T2</div>
+          <h1>Connecteurs <span class="accent">API</span></h1>
+          <h2>L'ancrage dans le contexte propriétaire</h2>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="label">Technologie type</div>
+              <div class="value">
+                <span class="vl"><strong>M365 Copilot</strong></span>
+                <span class="vl">Connecteurs CRM, ERP</span>
+                <span class="vl">Emails Outlook intégrés</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Fil rouge – résultat</div>
+              <div class="value">
+                <div class="fr-tag">Rapport</div>
+                <span class="vl">Historique client réel</span>
+                <span class="vl">Tarifs internes intégrés</span>
+                <span class="vl"><strong>Personnalisation forte</strong></span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Diagnostic</div>
+              <div class="value">
+                <div class="status-row">
+                  <span class="pill pill-cyan">Mémoire : projet</span>
+                  <span class="pill pill-orange">Gouvernance : silos</span>
+                  <span class="pill pill-green">Confiance : correcte</span>
+                </div>
+                <p class="card-note">Bloqué par les systèmes sans API (legacy).</p>
+              </div>
+            </div>
+          </div>
+          <div class="products-band">
+            <div>
+              <div class="product-label">Microsoft</div>
+              <span class="ppill ppill-ms">M365 Copilot</span>
+              <span class="ppill ppill-ms">Copilot for sales</span>
+              <span class="ppill ppill-ms">Copilot for service</span>
+            </div>
+            <div>
+              <div class="product-label">Alternatives</div>
+              <span class="ppill ppill-alt">ChatGPT actions</span>
+              <span class="ppill ppill-alt">Gemini for workspace</span>
+              <span class="ppill ppill-alt">Salesforce einstein</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-progress">
+          <div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot active"></div>
+          <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+          <div class="t-dot"></div><div class="t-dot"></div>
+        </div>
+        <aside class="notes">
+          En T2, on branche le CRM. L'IA connaît l'historique client et peut intégrer les tarifs internes. On passe du public au privé. La limite : cela fonctionne uniquement si vos outils ont des APIs modernes. Les vieux logiciels restent hors d'atteinte.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 6 – T3 ══ -->
+      <section>
+        <div class="t-watermark">T3</div>
+        <div class="slide-content">
+          <div class="badge">Stade T3</div>
+          <h1>Workspace <span class="accent">persistant</span></h1>
+          <h2>L'IA comme co-auteur continu</h2>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="label">Technologie type</div>
+              <div class="value">
+                <span class="vl"><strong>Copilot pages, Loop</strong></span>
+                <span class="vl">Document vivant partagé</span>
+                <span class="vl">Mémoire de projet active</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Fil rouge – résultat</div>
+              <div class="value">
+                <div class="fr-tag">Rapport</div>
+                <span class="vl">Document collaboratif</span>
+                <span class="vl">Équipe + IA en temps réel</span>
+                <span class="vl"><strong>Mise à jour automatique</strong></span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Diagnostic</div>
+              <div class="value">
+                <div class="status-row">
+                  <span class="pill pill-cyan">Mémoire : workspace</span>
+                  <span class="pill pill-orange">Gouvernance : basique</span>
+                  <span class="pill pill-green">Productivité : élevée</span>
+                </div>
+                <p class="card-note">L'IA n'agit pas proactivement sans instruction.</p>
+              </div>
+            </div>
+          </div>
+          <div class="products-band">
+            <div>
+              <div class="product-label">Microsoft</div>
+              <span class="ppill ppill-ms">Copilot pages</span>
+              <span class="ppill ppill-ms">Microsoft loop</span>
+              <span class="ppill ppill-ms">Teams + copilot</span>
+            </div>
+            <div>
+              <div class="product-label">Alternatives</div>
+              <span class="ppill ppill-alt">ChatGPT projects</span>
+              <span class="ppill ppill-alt">Claude projects</span>
+              <span class="ppill ppill-alt">Notion AI</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-progress">
+          <div class="t-dot done"></div><div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot active"></div>
+          <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+        </div>
+        <aside class="notes">
+          En T3, le rapport devient un document vivant. L'équipe commente, l'IA met à jour automatiquement. La collaboration est réelle. La limite : l'IA ne sait toujours pas utiliser vos vieux logiciels sans API, et elle n'agit pas proactivement sans qu'on lui demande.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 7 – T4 ══ -->
+      <section>
+        <div class="t-watermark">T4</div>
+        <div class="slide-content">
+          <div class="badge">Stade T4</div>
+          <h1>Computer <span class="accent">use</span></h1>
+          <h2>L'IA pilote les interfaces visuelles (legacy)</h2>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="label">Technologie type</div>
+              <div class="value">
+                <span class="vl"><strong>Anthropic Computer use</strong></span>
+                <span class="vl">Souris & clavier simulés</span>
+                <span class="vl">Systèmes legacy sans API</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Fil rouge – résultat</div>
+              <div class="value">
+                <div class="fr-tag">Rapport</div>
+                <span class="vl">Tarif extrait du vieil ERP</span>
+                <span class="vl">Intégré automatiquement</span>
+                <span class="vl"><strong>Mais très fragile</strong></span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Diagnostic</div>
+              <div class="value">
+                <div class="status-row">
+                  <span class="pill pill-cyan">Mémoire : système</span>
+                  <span class="pill pill-red">Gouvernance : faible</span>
+                  <span class="pill pill-red">Fragilité : critique</span>
+                </div>
+                <p class="card-note">Un pop-up inattendu casse tout le flux.</p>
+              </div>
+            </div>
+          </div>
+          <div class="products-band">
+            <div>
+              <div class="product-label">Microsoft</div>
+              <span class="ppill ppill-ms">Power automate desktop</span>
+              <span class="ppill ppill-ms">Azure AI vision</span>
+            </div>
+            <div>
+              <div class="product-label">Alternatives</div>
+              <span class="ppill ppill-alt">Claude computer use</span>
+              <span class="ppill ppill-alt">OpenAI operator</span>
+              <span class="ppill ppill-alt">UiPath AI</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-progress">
+          <div class="t-dot done"></div><div class="t-dot done"></div><div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot active"></div>
+          <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+        </div>
+        <aside class="notes">
+          En T4, l'IA ouvre elle-même votre vieil ERP, clique, copie le tarif et le colle dans le rapport. Magique pour contourner la dette technique. Le problème : extrêmement fragile. Un pop-up, un changement de layout, et l'agent échoue silencieusement.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 8 – T5 ══ -->
+      <section>
+        <div class="t-watermark">T5</div>
+        <div class="slide-content">
+          <div class="badge">Stade T5 – la vallée de la mort</div>
+          <h1>Agent <span class="accent">autonome</span></h1>
+          <h2>Délégation totale de l'objectif</h2>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="label">Technologie type</div>
+              <div class="value">
+                <span class="vl"><strong>Copilot studio agents</strong></span>
+                <span class="vl">Planification → exécution</span>
+                <span class="vl">Auto-correction en boucle</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Fil rouge – résultat</div>
+              <div class="value">
+                <div class="fr-tag">Rapport</div>
+                <span class="vl">"Prépare le RDV X." → rapport</span>
+                <span class="vl">Délai : <span class="warn">3–7 minutes</span></span>
+                <span class="vl">Processus <strong>non auditable</strong></span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Diagnostic</div>
+              <div class="value">
+                <div class="status-row">
+                  <span class="pill pill-red">Gouvernance : boîte noire</span>
+                  <span class="pill pill-red">FinOps : incontrôlé</span>
+                  <span class="pill pill-orange">UX : asynchrone</span>
+                </div>
+                <p class="card-note">Shadow AI. Coûts tokens non plafonnés. Latence assumée.</p>
+              </div>
+            </div>
+          </div>
+          <div class="products-band">
+            <div>
+              <div class="product-label">Microsoft</div>
+              <span class="ppill ppill-ms">Copilot studio agents</span>
+              <span class="ppill ppill-ms">M365 copilot agents</span>
+            </div>
+            <div>
+              <div class="product-label">Alternatives</div>
+              <span class="ppill ppill-alt">OpenAI operator</span>
+              <span class="ppill ppill-alt">Salesforce agentforce</span>
+              <span class="ppill ppill-alt">Google agentspace</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-progress">
+          <div class="t-dot done"></div><div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot active"></div>
+          <div class="t-dot"></div><div class="t-dot"></div>
+        </div>
+        <aside class="notes">
+          En T5, on dit juste "Prépare le RDV". L'IA cherche, compile, s'auto-corrige. ROI théorique immense. Mais c'est une boîte noire absolue. Les agents bouclent et consomment des tokens sans limite (FinOps). L'attente de 3-7 minutes change notre rapport au temps : on passe en mode asynchrone, ce que les équipes n'anticipent pas.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 9 – T6 ══ -->
+      <section>
+        <div class="t-watermark">T6</div>
+        <div class="slide-content">
+          <div class="badge">Stade T6 – le pivot</div>
+          <h1>L'âge de <span class="accent">raison</span></h1>
+          <h2>Orchestration déterministe sur intelligence probabiliste.</h2>
+          <ul class="t6-list" style="margin-top:12px;">
+            <li><strong>Déterministe :</strong> l'orchestrateur (Copilot studio, n8n) pilote le LLM. Chaque étape est explicite, loguée, et les erreurs sont gérées proprement.</li>
+            <li><strong>Human-in-the-loop :</strong> l'agent compile, s'arrête, envoie une notification Slack/Teams et attend validation avant d'agir. Outil de contrôle et d'adoption humaine.</li>
+            <li><strong>FinOps intégré :</strong> petit modèle rapide pour les tâches simples, grand modèle pour le raisonnement. Coûts prédictibles et plafonnés.</li>
+          </ul>
+          <p class="quote-accent">"On n'ajoute pas de l'intelligence. On ajoute du contrôle."</p>
+          <div class="products-band" style="margin-top:10px;">
+            <div>
+              <div class="product-label">Microsoft</div>
+              <span class="ppill ppill-ms">Copilot studio</span>
+              <span class="ppill ppill-ms">Azure AI foundry</span>
+              <span class="ppill ppill-ms">Power automate</span>
+              <span class="ppill ppill-ms">Semantic kernel</span>
+            </div>
+            <div>
+              <div class="product-label">Alternatives</div>
+              <span class="ppill ppill-alt">n8n</span>
+              <span class="ppill ppill-alt">LangChain</span>
+              <span class="ppill ppill-alt">Make</span>
+              <span class="ppill ppill-alt">Dify</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-progress">
+          <div class="t-dot done"></div><div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot done"></div><div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot active"></div>
+          <div class="t-dot"></div>
+        </div>
+        <aside class="notes">
+          C'est ici que l'entreprise industrialise. L'agent compile les données, s'arrête, demande validation – ce HITL aide aussi l'adoption des équipes –, puis génère le rapport conforme. Les coûts sont contrôlés : on choisit le bon modèle pour la bonne tâche.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 10 – T7 ══ -->
+      <section>
+        <div class="t-watermark">T7</div>
+        <div class="slide-content">
+          <div class="badge">Stade T7</div>
+          <h1>L'entreprise <span class="accent">AI-driven</span></h1>
+          <h2>L'architecture agentique sécurisée à l'échelle</h2>
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="label">Architecture</div>
+              <div class="value">
+                <span class="vl"><strong>Essaim d'agents spécialisés</strong></span>
+                <span class="vl">Agent vente, agent finance</span>
+                <span class="vl">Agent conformité, agent RH…</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Fil rouge – résultat</div>
+              <div class="value">
+                <div class="fr-tag">Rapport</div>
+                <span class="vl">Auto-généré, multi-sources</span>
+                <span class="vl">Chaque agent dans son périmètre</span>
+                <span class="vl"><strong>Conforme et auditable</strong></span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Diagnostic</div>
+              <div class="value">
+                <div class="status-row">
+                  <span class="pill pill-green">Mémoire : entreprise</span>
+                  <span class="pill pill-green">Gouvernance : RBAC</span>
+                  <span class="pill pill-green">FinOps : maîtrisé</span>
+                </div>
+                <p class="card-note">Bases vectorielles conformes. Droits granulaires.</p>
+              </div>
+            </div>
+          </div>
+          <div class="products-band">
+            <div>
+              <div class="product-label">Microsoft</div>
+              <span class="ppill ppill-ms">Azure AI foundry</span>
+              <span class="ppill ppill-ms">Microsoft fabric</span>
+              <span class="ppill ppill-ms">Azure AI search</span>
+              <span class="ppill ppill-ms">Entra ID (RBAC)</span>
+            </div>
+            <div>
+              <div class="product-label">Alternatives</div>
+              <span class="ppill ppill-alt">AWS bedrock</span>
+              <span class="ppill ppill-alt">Google vertex AI</span>
+              <span class="ppill ppill-alt">Snowflake cortex</span>
+            </div>
+          </div>
+        </div>
+        <div class="t-progress">
+          <div class="t-dot done"></div><div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot done"></div><div class="t-dot done"></div><div class="t-dot done"></div>
+          <div class="t-dot done"></div>
+          <div class="t-dot active"></div>
+        </div>
+        <aside class="notes">
+          Le stade ultime. Ce n'est plus un agent à tout faire, c'est une équipe d'agents experts qui communiquent entre eux en respectant les droits d'accès de l'entreprise. L'agent vente interroge l'agent finance. Chaque action est loguée, auditable. C'est l'avantage concurrentiel systémique.
+        </aside>
+      </section>
+
+      <!-- ══ SLIDE 11 – CONCLUSION ══ -->
+      <section>
+        <div class="badge">Architecture agentique</div>
+        <div class="divider"></div>
+        <h1>Le futur n'est pas le super-agent. <span class="accent">C'est l'IA orchestrée.</span></h1>
+        <div class="two-col">
+          <div class="col danger">
+            <h3 style="color:var(--red); margin-bottom:10px;">Ce qui ne scale pas</h3>
+            <ul>
+              <li>Agent autonome non encadré (T5)</li>
+              <li>Shadow AI et FinOps sans plafond</li>
+              <li>Intelligence sans gouvernance</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3 style="color:var(--accent); margin-bottom:10px;">Ce qui industrialise</h3>
+            <ul>
+              <li>Orchestration déterministe (T6)</li>
+              <li>Human-in-the-loop + adoption humaine</li>
+              <li>Architecture agentique sécurisée (T7)</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          En conclusion : la valeur ne réside pas dans la création d'un super-agent incontrôlable. Elle réside dans une approche hybride – l'agilité des workflows métiers, encapsulée dans une gouvernance IT stricte. C'est ainsi que l'on passe de l'expérimentation au ROI réel. Merci.
+        </aside>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      controls: true,
+      controlsLayout: 'bottom-right',
+      controlsBackArrows: 'faded',
+      progress: true,
+      center: true,
+      width: 1050,
+      height: 660,
+      margin: 0.03,
+      minScale: 0.2,
+      maxScale: 2.0,
+      transition: 'fade',
+      backgroundTransition: 'fade',
+      slideNumber: false
+    });
+  </script>
+</body>
+
+</html>
